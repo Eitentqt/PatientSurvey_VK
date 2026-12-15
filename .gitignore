@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# DoctorApp build output and local connection settings
+PatientSurvey_VK_Final/DoctorApp/bin/
+PatientSurvey_VK_Final/DoctorApp/obj/
+PatientSurvey_VK_Final/DoctorApp/appsettings.json

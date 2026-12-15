@@ -18,7 +18,7 @@ internal sealed class ApiClient : IDisposable
             || address.Scheme != "http" || !address.IsLoopback)
             throw new InvalidOperationException("Для тестовой версии разрешён только http://127.0.0.1:8000");
         if (string.IsNullOrWhiteSpace(apiKey))
-            throw new InvalidOperationException("Введите ключ администратора из .env");
+            throw new InvalidOperationException("Не указан ключ администратора.");
 
         _http = new HttpClient { BaseAddress = address, Timeout = TimeSpan.FromSeconds(15) };
         _http.DefaultRequestHeaders.Add("X-Admin-Key", apiKey.Trim());
