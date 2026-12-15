@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace DoctorApp;
@@ -12,6 +13,15 @@ internal sealed class PatientRecord
     [JsonPropertyName("today_status")] public string TodayStatus { get; set; } = "Нет ответа";
     [JsonPropertyName("reminders_enabled")] public bool RemindersEnabled { get; set; }
     [JsonPropertyName("urgent_today")] public bool UrgentToday { get; set; }
+    public int? PendingRequestId { get; set; }
+    public long? PendingVkUserId { get; set; }
+    public bool PendingIsExpired { get; set; }
+    public string VkIdDisplay => VkUserId?.ToString() ?? PendingVkUserId?.ToString() ?? "—";
+    public string LinkDisplay => VkUserId is not null
+        ? "Привязан"
+        : PendingRequestId is not null
+            ? (PendingIsExpired ? "Заявка просрочена" : "Ожидает подтверждения")
+            : "Не привязан";
     public string RemindersDisplay => RemindersEnabled ? "Включены" : "Выключены";
     public string LastSurveyDisplay => DateHelper.Display(LastSurveyAt);
     public override string ToString() => FullName;
@@ -75,4 +85,28 @@ internal sealed class MedicalSurveyRecord
     public string UrgentDisplay => Urgent ? "Да" : "—";
     public int AnswerCount => AnswerItems.Count;
     public string TimeDisplay => DateHelper.Display(CompletedAt ?? StartedAt);
+}
+
+internal sealed class AppConfig
+{
+    public string ApiBaseUrl { get; set; } = "";
+    public string AdminApiKey { get; set; } = "";
+    public static string ConfigPath => Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+
+    public static AppConfig Load()
+    {
+        if (!File.Exists(ConfigPath))
+            throw new FileNotFoundException($"Файл настроек не найден: {ConfigPath}");
+
+        var config = JsonSerializer.Deserialize<AppConfig>(
+            File.ReadAllText(ConfigPath),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        if (config is null)
+            throw new InvalidOperationException("Файл настроек пуст.");
+        if (string.IsNullOrWhiteSpace(config.ApiBaseUrl))
+            throw new InvalidOperationException("В appsettings.json не указан ApiBaseUrl.");
+        if (string.IsNullOrWhiteSpace(config.AdminApiKey))
+            throw new InvalidOperationException("В appsettings.json не указан AdminApiKey.");
+        return config;
+    }
 }
